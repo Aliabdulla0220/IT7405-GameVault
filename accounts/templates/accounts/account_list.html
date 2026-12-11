@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Gaming accounts for sale | GameVault{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="eyebrow">Verified gaming accounts</span>
+  <h1>Buy the account.<br><em>Keep the progress.</em></h1>
+  <p class="lead">
+    Browse ready-to-play accounts with their full game library, compare prices,
+    and check out in seconds. Every purchase is recorded and can be refunded.
+  </p>
+
+  <form method="get" action="{% url 'account-list' %}" class="search-shell" role="search">
+    <label for="search" class="visually-hidden">Search accounts</label>
+    <input id="search" name="q" value="{{ query }}" class="form-control" type="search"
+           placeholder="Search by account name, email, or game — try &ldquo;Elden Ring&rdquo;" autocomplete="off">
+    <button class="btn btn-glow" type="submit">Search</button>
+  </form>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <strong>{{ accounts|length }}</strong>
+      <span>{% if query %}matching listings{% else %}live listings{% endif %}</span>
+    </div>
+    <div class="hero-stat"><strong>Instant</strong><span>account delivery</span></div>
+    <div class="hero-stat"><strong>Refund</strong><span>protected purchases</span></div>
+  </div>
+</section>
+
+<div class="section-head">
+  <div>
+    {% if query %}
+      <h2>Results for &ldquo;{{ query }}&rdquo;</h2>
+      <p>{{ accounts|length }} account(s) found.
+        <a href="{% url 'account-list' %}">Clear search</a>
+      </p>
+    {% else %}
+      <h2>Fresh listings</h2>
+      <p>Newest accounts first. Every listing shows its full game library.</p>
+    {% endif %}
+  </div>
+  {% if query %}
+    <span class="count-pill">Filtered</span>
+  {% else %}
+    <span class="count-pill">Updated live</span>
+  {% endif %}
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+  {% for account in accounts %}
+    <div class="col">
+      <article class="account-card">
+        <div class="card-art">
+          <span class="status-pill {% if account.is_sold %}status-sold{% else %}status-available{% endif %}">
+            {% if account.is_sold %}Sold{% else %}Available{% endif %}
+          </span>
+          <svg class="art-glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.5 8.5h11a3 3 0 0 1 2.9 3.7l-.8 4.3a2.2 2.2 0 0 1-3.9 1l-1.1-1.4H9.4l-1.1 1.4a2.2 2.2 0 0 1-3.9-1l-.8-4.3a3 3 0 0 1 2.9-3.7Z" stroke="white" stroke-width="1.3"/>
+            <path d="M8 11.5v3M6.5 13h3M15.5 12.2h.01M17.3 13.8h.01" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="art-fade" aria-hidden="true"></span>
+        </div>
+        <div class="card-body-gv">
+          <h2 class="card-name">{{ account.name }}</h2>
+          <p class="card-email">{{ account.email }}</p>
+          <div class="game-chips">
+            {% for game in account.games %}
+              <span class="chip">{{ game }}</span>
+            {% empty %}
+              <span class="chip">No games listed</span>
+            {% endfor %}
+          </div>
+          <div class="price-row">
+            <div class="price">${{ account.price }} <small>USD</small></div>
+            <a class="btn btn-card" href="{% url 'account-detail' account.pk %}">View details</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="empty-state">
+        <h2 class="h5 mb-2">No accounts matched {% if query %}&ldquo;{{ query }}&rdquo;{% else %}that search{% endif %}</h2>
+        <p class="mb-3">Try a shorter word, another spelling, or search for a game title.</p>
+        <a class="btn btn-glow" href="{% url 'account-list' %}">Show all accounts</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
