@@ -9,6 +9,10 @@ refund a purchase. Account data is stored as documents in MongoDB rather than in
 relational database, so the list of games is an embedded array and the primary key
 is the MongoDB `ObjectId`.
 
+## Demo video
+
+Watch the GameVault walkthrough on YouTube: https://youtu.be/TWrqrNsHdMw
+
 ---
 
 ## Contents
